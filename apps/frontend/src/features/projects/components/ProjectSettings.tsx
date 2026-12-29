@@ -149,6 +149,10 @@ export const ProjectSettings: React.FC<ProjectSettingsProps> = ({
 
   useEffect(() => {
     if (currentProject) {
+      // Seed the editable form fields from the loaded project. Intentional:
+      // these are local editable copies that diverge from `currentProject` once
+      // the user types, so they cannot be derived purely from props.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setName(currentProject.name);
       setDescription(currentProject.description || '');
     }

@@ -1,7 +1,6 @@
 'use client';
 
 import React, { use, useEffect, useState, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
 import { useWorkspace } from '@/features/workspace/hooks/use-workspace';
 import { useProject } from '@/features/projects/hooks/use-project';
 import { useEpic } from '@/features/epic/hooks/use-epic';
@@ -69,7 +68,6 @@ export default function EpicsPage({
   params: Promise<{ slug: string; projectId: string }>;
 }) {
   const { slug, projectId } = use(params);
-  const router = useRouter();
   const { currentWorkspace, getWorkspaceBySlug } = useWorkspace();
   const { currentProject, loadProjectById } = useProject();
   const {

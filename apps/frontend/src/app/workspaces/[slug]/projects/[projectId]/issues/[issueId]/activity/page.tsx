@@ -235,7 +235,7 @@ export default function IssueActivityPage({
   const { slug, projectId, issueId } = use(params);
   const router = useRouter();
   const { currentWorkspace, getWorkspaceBySlug } = useWorkspace();
-  const { currentProject, loadProjectById } = useProject();
+  const { currentProject: _currentProject, loadProjectById } = useProject();
   const { currentIssue, loadIssueById, loadActivities } = useIssue();
   const {
     comments,
@@ -277,21 +277,31 @@ export default function IssueActivityPage({
   }, [projectId, issueId, loadIssueById]);
 
   useEffect(() => {
-    if (projectId && issueId) {
+    if (!projectId || !issueId) return;
+
+    let cancelled = false;
+    const run = async () => {
       setActivityLoading(true);
-      loadActivities(projectId, issueId)
-        .then((action) => {
-          if (action.payload && typeof action.payload === 'object') {
-            const payload = action.payload as {
-              activities?: IssueActivityDto[];
-            };
-            if (Array.isArray(payload.activities)) {
-              setActivities(payload.activities);
-            }
+      try {
+        const action = await loadActivities(projectId, issueId);
+        if (cancelled) return;
+        if (action.payload && typeof action.payload === 'object') {
+          const payload = action.payload as {
+            activities?: IssueActivityDto[];
+          };
+          if (Array.isArray(payload.activities)) {
+            setActivities(payload.activities);
           }
-        })
-        .finally(() => setActivityLoading(false));
-    }
+        }
+      } finally {
+        if (!cancelled) setActivityLoading(false);
+      }
+    };
+    void run();
+
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId, issueId]);
 
