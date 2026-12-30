@@ -99,6 +99,9 @@ export function ImageCropperModal({
 
   useEffect(() => {
     if (!isOpen) {
+      // Reset cropper state when the modal closes. Intentional: the modal is
+      // reused across opens and must start from a clean crop/zoom/rotation.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setCrop({ x: 0, y: 0 });
       setZoom(1);
       setRotation(0);
